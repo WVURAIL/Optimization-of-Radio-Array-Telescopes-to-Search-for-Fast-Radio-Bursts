@@ -1,4 +1,4 @@
-"""Scientific regression checks; run with python -m unittest discover -s code."""
+"""Scientific regression checks; run with python -m pytest tests."""
 import contextlib
 import io
 import json
@@ -8,9 +8,11 @@ import unittest
 import numpy as np
 from scipy.optimize import brentq
 
+CODE = Path(__file__).resolve().parents[1] / 'code'
+
 
 def load_model():
-    notebook = json.loads(Path(__file__).with_name('cost_scaling.ipynb').read_text())
+    notebook = json.loads((CODE / 'cost_scaling.ipynb').read_text())
     namespace = {}
     with contextlib.redirect_stdout(io.StringIO()):
         for cell in notebook['cells']:
@@ -76,7 +78,7 @@ class ScientificCorrections(unittest.TestCase):
         diameter = 2 * np.sqrt(m['dish_min_area'] / (0.5 * np.pi))
         np.testing.assert_allclose(diameter / (299792458 / (m['nu'] * 1e6)), 5.)
         # Check that the plot cells actually use the tested physical thresholds.
-        nb = json.loads(Path(__file__).with_name('cost_scaling.ipynb').read_text())
+        nb = json.loads((CODE / 'cost_scaling.ipynb').read_text())
         for cell in nb['cells']:
             source = ''.join(cell['source'])
             if cell['cell_type'] == 'code' and 'fig, ax = subplots()' in source:
@@ -115,7 +117,7 @@ class ScientificCorrections(unittest.TestCase):
                 self.assertTrue(np.all(dish > aperture))
 
     def test_survey_error_bars_are_distances_at_all_three_slopes(self):
-        nb = json.loads(Path(__file__).with_name('scaley_kmb_mod.ipynb').read_text())
+        nb = json.loads((CODE / 'scaley_kmb_mod.ipynb').read_text())
         cells = [''.join(c['source']) for c in nb['cells']
                  if c['cell_type'] == 'code' and 'yerr_up' in ''.join(c['source'])]
         self.assertEqual(len(cells), 3)
