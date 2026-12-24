@@ -2,10 +2,7 @@
 *.pdf binary
 *.png binary
 
-# Keep source hashes stable across Windows and Unix checkouts.
+# Use the same line endings on every platform.
 *.ipynb text eol=lf
 *.py text eol=lf
 *.tex text eol=lf
-
-# Historical source excerpts intentionally retain their original whitespace.
-comparison/*-source.diff -whitespace

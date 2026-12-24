@@ -1,4 +1,0 @@
-# Additional packages for rebuilding the reviewed comparison PDF.
-reportlab==4.4.9
-pypdf==7.2.0
-Pillow==13.0.0
