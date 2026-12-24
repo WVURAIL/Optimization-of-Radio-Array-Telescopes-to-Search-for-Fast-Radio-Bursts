@@ -44,9 +44,13 @@ old = model(history / 'before/code/cost_scaling.ipynb')
 new = model(repo / 'code/cost_scaling.ipynb')
 rows, grid_rows, scale_rows = [], [], []
 for a in new['alpha']:
-    factor = float(365.25 * (1380.649 / 1830.64)**a)
-    scale_rows.append({'alpha': float(a), 'day_to_year': 365.25,
-                       'boltzmann': factor / 365.25, 'combined': factor})
+    boltzmann = float((1380.649 / 1830.64)**a)
+    # The original equation 3 doubled the area for two polarizations: kT/(2nA)
+    # instead of 2kT/(nA sqrt(2)).
+    polarization = float((2 * np.sqrt(2))**a)
+    factor = 365.25 * boltzmann * polarization
+    scale_rows.append({'alpha': float(a), 'day_to_year': 365.25, 'boltzmann': boltzmann,
+                       'polarization': polarization, 'combined': factor})
     for kind in ['dish', 'aperture']:
         for j, freq in enumerate(new['nu']):
             area = old['Ael'] if kind == 'dish' else old['Aeff'][j]

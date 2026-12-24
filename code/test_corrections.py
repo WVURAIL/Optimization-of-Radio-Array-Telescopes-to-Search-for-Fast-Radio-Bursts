@@ -37,12 +37,29 @@ class ScientificCorrections(unittest.TestCase):
             count = np.array([1000., 600., 265.])
             duration_s = 0.002
             bandwidth_hz = 0.66 * frequency * 1e6
-            fluence_si = 10 * 1.380649e-23 * 50 * duration_s / (
-                2 * count * area * np.sqrt(bandwidth_hz * duration_s))
+            # One polarization receives half of the flux density: 2kT/A in flux units.
+            # Adding two independent polarizations lowers the noise by sqrt(2).
+            noise_si = 2 * 1.380649e-23 * 50 / (count * area)
+            fluence_si = 10 * noise_si * duration_s / np.sqrt(2 * bandwidth_hz * duration_s)
             sky_fraction = (299792458 / (frequency * 1e6))**2 / (4 * np.pi * area)
             expected_per_year = 1700 * 365.25 * (fluence_si / (2e-29))**alpha * sky_fraction
             np.testing.assert_allclose(m['frbrate'](area, frequency, count, alpha),
                                        expected_per_year, rtol=2e-14)
+
+    def test_limiting_fluence_matches_published_parkes_limits(self):
+        # Tendulkar et al. (2016), arXiv:1602.02188, section 2.3: 21 K, 0.735 K/Jy,
+        # two polarizations, 288 MHz, a threshold of 6 and a loss factor of 1.5 give
+        # fluence limits of 0.34, 1.1 and 2.4 Jy ms for bursts of 1, 10 and 50 ms.
+        m = load_model()
+        area = 2 * 1380.649 * 0.735  # the gain of one polarization is A/(2k)
+        wavelength = 299792458 / 1400e6
+        m.update(SNR=6 * 1.5, Tsys=21., f=288 / 1400)
+        for duration_ms, published, rounding in [(1, 0.34, 0.005), (10, 1.1, 0.05), (50, 2.4, 0.05)]:
+            m['t'] = duration_ms
+            for alpha in [-1., -1.5, -2.]:
+                all_sky = m['frbrate'](area, 1400., 1., alpha) * 4 * np.pi * area / wavelength**2
+                fluence = m['F0'] * (all_sky / m['R0'])**(1 / alpha)
+                self.assertAlmostEqual(fluence, published, delta=rounding)
 
     def test_each_grid_count_is_the_largest_affordable_integer(self):
         m = self.model

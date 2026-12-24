@@ -37,9 +37,10 @@ def test_rates_match_si_fluence_and_annual_sky_rate(model, slope):
     count = np.array([1000, 600, 300])
     duration_s = 0.002
     bandwidth_hz = 0.66 * frequency_hz
-    fluence = 10 * 1.380649e-23 * 50 * duration_s / (
-        2 * count * area * np.sqrt(bandwidth_hz * duration_s)
-    )
+    # One polarization receives half of the flux density: 2kT/A in flux units.
+    # Adding two independent polarizations lowers the noise by sqrt(2).
+    noise = 2 * 1.380649e-23 * 50 / (count * area)
+    fluence = 10 * noise * duration_s / np.sqrt(2 * bandwidth_hz * duration_s)
     sky_fraction = (299792458 / frequency_hz)**2 / (4 * np.pi * area)
     expected = 1700 * 365.25 * (fluence / 2e-29)**slope * sky_fraction
     actual = model["frbrate"](area, frequency_hz / 1e6, count, slope)

@@ -22,10 +22,10 @@ $^{2}$LCSEE, West Virginia University, Morgantown, WV 26505, USA\\
 $^{3}$Center for Gravitational Waves and Cosmology, West Virginia University, Morgantown, WV 26505, USA
 }
 
-\date{Unpublished post-referee working draft; repository revision 9 September 2026}
+\date{Unpublished post-referee working draft; repository revision 24 December 2026}
 
 \pubyear{2020}
-\journal{Unpublished working draft \hfill Repository revision 9 September 2026}
+\journal{Unpublished working draft \hfill Repository revision 24 December 2026}
 \makeatletter
 \def\@oddfoot{\small Unpublished working draft\hfil}
 \def\@evenfoot{\hfil\small Unpublished working draft}
@@ -48,7 +48,7 @@ fast radio bursts -- instrumentation: miscellaneous -- instrumentation: detector
 \section{Introduction}
 Fast Radio Bursts are bright millisecond radio flashes broadly distributed across the sky. Most FRB pulses arrive with dispersion measure much larger than the estimated Galactic contribution along the line of sight of detection, therefore FRBs are believed to originate in extra-galactic sources.
 Five FRBs \citep{2017ApJ...834L...7T,2016PASA...33...45P} have been localized and are coincident with galaxies at redshifts of 0.03, 0.19, 0.32, 0.48 and 0.66, reinforcing the extragalactic origin hypothesis.
-Efforts to explain the exceptionally high inferred isotropic brightness temperature of these sources ($10^{38} \rm{~K}$) along with the all-sky rate (e.g.\ 1700/day above fluence 2 Jy ms; \citealt{parkes2018}) have employed extreme astrophysical models \citep{review1, review2}. If the few-millisecond duration of the bursts reflects the spatial extent of the source region, these cosmologically distant sources have an angular diameter smaller than $10^{-21}$ radians. The small source size allows FRB spectra to exhibit non-dispersive two-path interference when microlensed \citep{2019BAAS...51c.420R}, as well as scattering and scintillation that does exhibit dispersion as the pulses transit the intervening plasma. FRBs can therefore serve as a unique new probe of the microlensed and ionized universe.
+Efforts to explain the exceptionally high inferred isotropic brightness temperature of these sources ($10^{38} \rm{~K}$) along with the all-sky rate (e.g.\ 1700/day above fluence 2 Jy ms; \citealt{parkes2018}) have employed extreme astrophysical models \citep{review1, review2}. If the few-millisecond duration of the bursts reflects the spatial extent of the source region, these cosmologically distant sources have an angular diameter smaller than a few times $10^{-19}$ radians. The small source size allows FRB spectra to exhibit non-dispersive two-path interference when microlensed \citep{2019BAAS...51c.420R}, as well as scattering and scintillation that does exhibit dispersion as the pulses transit the intervening plasma. FRBs can therefore serve as a unique new probe of the microlensed and ionized universe.
 
 The optimum parameters for a custom FRB telescope may depart substantially from previous telescope designs.  Below we examine a set of hypothetical telescope layouts and calculate the dependence of FRB detection rate on array element collecting area as well as survey frequency and number of elements.
 
@@ -65,7 +65,7 @@ Each element covers the same instantaneous field of view $\Omega=4\pi/G$, define
 		A_{\rm{el}} ~\Omega =\lambda^2.
 \end{equation}
 
-Diffraction forces a trade-off: while an increase of $A_{\rm{el}}$ allows dimmer FRBs to be detected, the resulting increase in detection rate is moderated by a decreased field of view $\Omega$. Note that the total effective area of the telescope is $ A_{\rm{tel}}= 2 n A_{\rm{el}}$. The factor of two accounts for the assumption that both polarizations are used.
+Diffraction forces a trade-off: while an increase of $A_{\rm{el}}$ allows dimmer FRBs to be detected, the resulting increase in detection rate is moderated by a decreased field of view $\Omega$. We assume that both polarizations are used. For each of them the total effective area of the telescope is $ A_{\rm{tel}}= n A_{\rm{el}}$.
 
 The beam solid angle $\Omega$ is limited by the horizon to half the sky. Furthermore, no antenna design allows uniform sensitivity across a full hemisphere, so a practical maximum to the field of view is  $\Omega \sim \pi$. The aperture array tile with $m=1$ is considered the `all-sky' option since it has the widest beam and also maintains substantial sensitivity from horizon to horizon.
 
@@ -80,28 +80,28 @@ We assume the FRB detection rate can be represented as a power law
 where the all-sky rate normalization $R_o$ is drawn from results of a previous survey with fluence threshold $F_o $. We discuss the limited knowledge of the all-sky rate below. The limiting fluence $F_{min}$ is defined below.
 The power law index of the integrated source count distribution function $\alpha $ has the euclidean value $-3/2$ if the median FRBs  redshift is well below one, the co-moving FRB rate does not evolve substantially over the observed redshift range and the local universe has negligible density structure. This index can be difficult to measure accurately because it can be difficult to estimate survey completeness near the fluence limit. Worse, estimates of $\alpha$ are often made by comparing surveys, which may have differing RFI cuts and search algorithm efficiencies.  To accommodate a range of possible indices we consider $\alpha = -1.0, -1.5, ~-2.0$.
 
-The limiting fluence $F_{min}$ of a survey is given by the radiometer equation
+The limiting fluence $F_{min}$ of a survey is given by the radiometer equation for two summed polarizations \citep[e.g.][]{keane2018}
 
 \begin{equation}
-	F_{min} =  \frac{\rm{SNR}_{\rm{min}} ~k ~T_{sys} ~\tau_b}{2 n A_{\rm{el}} \sqrt{\Delta \nu ~\tau_{\rm{b}}}} .
+	F_{min} =  \frac{2 ~\rm{SNR}_{\rm{min}} ~k ~T_{sys} ~\tau_b}{n A_{\rm{el}} \sqrt{2 \Delta \nu ~\tau_{\rm{b}}}} .
 \end{equation}
 
 $\rm{SNR}_{\rm{min}}$  is the signal to noise ratio threshold, which is set by the survey designers,
-${\rm k }$ is the Boltzmann constant, ${\rm T_{sys}} $  is the system temperature, $\tau_{\rm{b}}$ is the burst duration and $\Delta \nu =f  \nu_s $ is the bandwidth of the observation, which can be expressed as a fraction $f$ of the center frequency of the survey $\nu_s $.
+${\rm k }$ is the Boltzmann constant, ${\rm T_{sys}} $  is the system temperature, $\tau_{\rm{b}}$ is the burst duration and $\Delta \nu =f  \nu_s $ is the bandwidth of the observation, which can be expressed as a fraction $f$ of the center frequency of the survey $\nu_s $. Each polarization receives half of the flux density of an unpolarized burst, which gives the factor of two in the numerator. The sum of the two polarizations gives the factor of two in the square root.
 
 Equations 1 to 3  combine to express a scaling law for the FRB detection rate,
 
 \begin{equation}
 \begin{split}
 R(>F_{min}) ={}& \frac{R_o F_o^{-\alpha}c^2}{4\pi}
-\left[\frac{\mathrm{SNR}_{\mathrm{min}}\,kT_{sys}\,\tau_b}
-{2\sqrt{f\tau_b}}\right]^{\alpha} \\
+\left[\frac{2\,\mathrm{SNR}_{\mathrm{min}}\,kT_{sys}\,\tau_b}
+{\sqrt{2f\tau_b}}\right]^{\alpha} \\
 &{}\times A_{\mathrm{el}}^{-\alpha-1}\,
 \nu_s^{-\alpha/2-2}\,n^{-\alpha}.
 \end{split}
 \end{equation}
 
-The quantities in square braces are consider fixed in this analysis.
+The quantities in square braces are considered fixed in this analysis.
 For the frequency range we consider ${\rm T_{sys}}$ is determined by receiver noise
 for much of the sky, but at frequencies below
 about 400 MHz a term should be added to ${\rm T_{sys}}$ to account for Galactic synchrotron emission.
@@ -144,7 +144,7 @@ To set the cost coefficients $D_o$, $A_o$, and $S_o$ we use cost data for an FRB
 Projected FRB detection rates fall dramatically with frequency, as seen in Figure 1, primarily because of the $\lambda^2$ factor in equation 1.
 Note that our calculations show only the instrumental impact of telescope parameters on the rate, while the on-sky rate also depends on the (unknown) source spectrum and on possible pulse broadening during propagation. This scatter-broadening is expected at low frequencies due to plasma structure in the host galaxy or in the Milky Way and may produce a low frequency falloff of the rate. The observational data on scattering are ambiguous. About 5 \% of the entries in FRBCAT \citep{2016PASA...33...45P} have a measured scattering spectral index ($d ~ln ~\tau_{\rm{scat}}/ d ~ln ~\nu$) with values ranging from --3.6 to --4.8, consistent with scattering in turbulent plasma. However there are also FRB spectra that show no measurable scatter broadening, even at 400~MHz, the lowest detection frequency so far \citep{chime1}.
 
-We summarize current published rate estimates in Table 1 and Figure 2. FRBs have been detected from 400~MHz to 8~GHz. Most archival searching has been done near 1.5~GHz so there is substantial rate information at that frequency. The CHIME team reports numerous FRB detections at their lowest frequency 400~MHz but the team has not published an all-sky rate \citep{chimesystem, chime1, chime2}. At and below 327~MHz there are reports of non-detection but the fluence limits of these surveys are much higher than for the higher frequency surveys. So far, there is at best weak evidence for any spectral slope of the FRB detection rate.
+We summarize current published rate estimates in Table 1 and Figure 2. FRBs have been detected from 400~MHz to 8~GHz. Most archival searching has been done near 1.5~GHz so there is substantial rate information at that frequency. The CHIME team reports numerous FRB detections at their lowest frequency 400~MHz but the team has not published an all-sky rate \citep{chimesystem, chime1, chime2}. Below 200~MHz there are reports of non-detection but the fluence limits of these surveys are much higher than for most of the higher frequency surveys. So far, there is at best weak evidence for any spectral slope of the FRB detection rate.
 
 Since we calculate the instrument-specific impact of telescope parameters on the detection rate, we are implicitly assuming a flat prior distribution for $R_o(\nu_s)$, which is consistent with current data.
 
@@ -179,15 +179,15 @@ Survey                              & Freq[MHz]  & Rate [events/sky/day]       &
 
 \section{Number of array elements}
 
-Budgets have limits, so we fix the total telescope cost at the arbitrary value 2000 units, which yields mathematical peak rates from approximately $1.2\times10^3$ to $1.7\times10^6$ FRBs per year across the modeled configurations. These are power-law extrapolations under the stated instrumental and population assumptions. This leads to a telescope with n $\sim$ 1000 elements. Under this constraint increasing the element collecting area will entail a reduction of the number of elements. This creates a peak in the rate function $R(A_{\rm{el}})$ at which the cost efficiency is maximized.
+Budgets have limits, so we fix the total telescope cost at the arbitrary value 2000 units, which yields mathematical peak rates from approximately $1.5\times10^2$ to $2.2\times10^5$ FRBs per year across the modeled configurations. These are power-law extrapolations under the stated instrumental and population assumptions. This leads to a telescope with n $\sim$ 1000 elements. Under this constraint increasing the element collecting area will entail a reduction of the number of elements. This creates a peak in the rate function $R(A_{\rm{el}})$ at which the cost efficiency is maximized.
 
 \section{Element Effective Area}
 
-The dependence of projected FRB detection rate on $A_{\rm{el}}$ is shown in Figure 1. The assumptions used in this plot are: $T_{\rm{sys}}= 50~\rm{K},~ \tau_b = 2~\rm{ms},~ SNR_{min}=10$ and $f=0.66$, We use the Parkes survey of \citet{parkes2018} to normalize the rate: $R_o=1700~\rm{day^{-1}}=620925~\rm{yr^{-1}}$, with 365.25 days per year and $F_o=2~\rm{Jy~ms}$. The notebook uses $k=1380.649~\rm{Jy~m^2~K^{-1}}$. This is a conservative choice since other surveys find substantially higher rates. We posted the python notebooks used to make these calculations and plots on GITHUB \footnote{\texttt{https://github.com/WVURAIL/Optimization-of-Radio-Array-Telescopes-to-Search-for-Fast-Radio-Bursts} } so others can calculate rates under different assumptions.
+The dependence of projected FRB detection rate on $A_{\rm{el}}$ is shown in Figure 1. The assumptions used in this plot are: $T_{\rm{sys}}= 50~\rm{K},~ \tau_b = 2~\rm{ms},~ SNR_{min}=10$ and $f=0.66$. We use the Parkes survey of \citet{parkes2018} to normalize the rate: $R_o=1700~\rm{day^{-1}}=620925~\rm{yr^{-1}}$, with 365.25 days per year and $F_o=2~\rm{Jy~ms}$. This is a conservative choice since other surveys find substantially higher rates. The notebook uses $k=1380.649~\rm{Jy~m^2~K^{-1}}$. We posted the python notebooks used to make these calculations and plots on GITHUB \footnote{\texttt{https://github.com/WVURAIL/Optimization-of-Radio-Array-Telescopes-to-Search-for-Fast-Radio-Bursts} } so others can calculate rates under different assumptions.
 
 \section{Discussion}
 
-For aperture arrays the optimal rate changes by approximately 0.066 per frequency doubling for $\alpha =-2$ and 0.19 per frequency doubling for $\alpha =-1$. For dish arrays the corresponding factors are approximately 0.231 ($\alpha=-2$) and 0.185 ($\alpha=-1$). The dish optima are computed over all affordable integer element counts, independently of the plotting grid. For $\alpha=-2$, their effective areas are approximately 15.13, 25.42, and 42.68 $\rm{m^2}$ at 400, 800, and 1600 MHz, respectively; for $\alpha=-1.5$, they are 9.40, 15.79, and 26.44 $\rm{m^2}$. All these factors are less than 1/4 so we find the cost efficiency of such telescopes falls with frequency with at least two powers of $\nu_s$. Once the on-sky rate versus frequency is measured, if low frequency FRBs are rare, the source spectral slope and/or scattering spectral slope may compensate for the telescope cost efficiency spectral slope. The optimum frequency can then be determined by locating the point where the combined slope is zero. Published rate data are not sufficiently precise to determine this optimum frequency. However, scattering is absent in several published FRB spectra at 400~MHz, indicating that a high throughput search below this frequency should yield FRB detections.
+For aperture arrays the optimal rate changes by a factor of approximately 0.066 per frequency doubling for $\alpha =-2$ and 0.19 per frequency doubling for $\alpha =-1$. For dish arrays the corresponding factors are approximately 0.231 ($\alpha=-2$) and 0.185 ($\alpha=-1$). For $\alpha=-1$ the dish rate is highest at the smallest area considered, 0.1~$\rm{m^2}$. For the other two slopes the dish optima are computed over all affordable integer element counts, independently of the plotting grid. For $\alpha=-2$, their effective areas are approximately 15.13, 25.42, and 42.68 $\rm{m^2}$ at 400, 800, and 1600 MHz, respectively; for $\alpha=-1.5$, they are 9.40, 15.79, and 26.44 $\rm{m^2}$. All these factors are less than 1/4 so we find the cost efficiency of such telescopes falls with frequency with at least two powers of $\nu_s$. Once the on-sky rate versus frequency is measured, if low frequency FRBs are rare, the source spectral slope and/or scattering spectral slope may compensate for the telescope cost efficiency spectral slope. The optimum frequency can then be determined by locating the point where the combined slope is zero. Published rate data are not sufficiently precise to determine this optimum frequency. However, scattering is absent in several published FRB spectra at 400~MHz, indicating that a high throughput search below this frequency should yield FRB detections.
 If the CHIME team finds an all sky rate versus frequency with spectral index greater than 2 they may be able to locate the optimum frequency within their band. If the index is below 2 the optimum lies below 400 MHz.
 
 The source count index $\alpha$ determines which array type (dishes versus aperture array tiles) is most cost efficient. The critical point is near $\alpha = -1.0$. If dim FRBs are rare enough ($\alpha > -1$) the all-sky array is the most cost-efficient choice.

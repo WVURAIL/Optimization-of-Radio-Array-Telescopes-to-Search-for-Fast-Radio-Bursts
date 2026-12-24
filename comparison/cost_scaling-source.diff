@@ -18,8 +18,16 @@
  
  font = {'family': 'sans-serif',
          'color':  'black',
-@@ -18,21 +23,28 @@
+@@ -11,33 +16,43 @@
 
+         }
+ 
+ \begin{equation}
+-R(>F_{min}) = \frac {R_o {F_o}^{-\alpha} c^2}{4 \pi} \left[  \frac{  \rm{SNR}_{\rm{min}} ~ kT_{sys} ~\tau_b}{ 2~\sqrt{f ~ \tau_b  }  } \right]  ^{\alpha}A_{el} ^{-\alpha-1} ~{\nu_s}^{-\alpha/2-2} ~{n^{-\alpha}}.
++R(>F_{min}) = \frac {R_o {F_o}^{-\alpha} c^2}{4 \pi} \left[  \frac{ 2 ~\rm{SNR}_{\rm{min}} ~ kT_{sys} ~\tau_b}{ \sqrt{2 f ~ \tau_b  }  } \right]  ^{\alpha}A_{el} ^{-\alpha-1} ~{\nu_s}^{-\alpha/2-2} ~{n^{-\alpha}}.
+ \end{equation}
+ 
+ #################################################################################
  #Constants
  #################################################################################
  
@@ -37,6 +45,7 @@
  Tsys = 50 # K 
  f = 0.66 
  t = 2 # 2ms
++n_pol = 2 # both polarizations of each element are used
 +
 +# Effective area = aperture efficiency times geometric dish area.
 +aperture_efficiency = 0.5
@@ -46,11 +55,21 @@
  alpha = np.array(alpha, dtype=np.float64)
  nu = [400, 800, 1600]   # MHz
  nu = np.array(nu, dtype=np.float64)
+-#################################################################################
+-
 +dish_min_area = aperture_efficiency * np.pi * (2.5 * c / (nu * 1e6))**2
- #################################################################################
- 
++#################################################################################
++
++# Radiometer equation for n elements in phase. Each polarization receives half of the
++# flux density, so its gain is n*A/(2k). The n_pol polarizations are then added.
  def frbrate(A, nu, n, alpha):
-@@ -61,26 +73,22 @@
+     k1 = R0 * np.power(F0,np.negative(alpha)) * (c ** 2) / ( 4 * pi)
+-    k2 = np.power(((SNR * k * Tsys * t)/(2 * np.sqrt(f*t*1e-3))),alpha)
++    k2 = np.power(((2 * SNR * k * Tsys * t)/np.sqrt(n_pol*f*t*1e-3)),alpha)
+     k3 = np.power(A,(-1-alpha)) * np.power(nu*1e6,-2-alpha/2) * np.power(n,np.negative(alpha))
+     return  k3 * k2 * k1 
+ 
+@@ -61,26 +76,22 @@
 
  k2 = k1 * ratio
  
@@ -87,7 +106,7 @@
  
  n = np.ones([len(nu),len(Ael)]) 
  for j, nu_single in enumerate(nu):
-@@ -98,28 +106,23 @@
+@@ -98,28 +109,23 @@
 
          single_antenna_area * m/4.,
          single_antenna_area * m/16.]
@@ -126,7 +145,7 @@
  
  #################################################################################
  # for 400MHz dish
-@@ -166,16 +169,16 @@
+@@ -166,16 +172,16 @@
 
  
  # Dishes with diameter < 5 lamda not made
@@ -148,7 +167,7 @@
  scatter(Aeff[0], rate400_a1_aa, label = r'$\nu = 400 \ \rm{ MHz}$',  c = 'r' )
  scatter(Aeff[1], rate800_a1_aa, label = r'$\nu = 800 \ \rm{ MHz}$',  c = 'g' )
  scatter(Aeff[2], rate1600_a1_aa, label = r'$\nu = 1600 \ \rm{ MHz}$', c = 'b' )
-@@ -196,10 +199,10 @@
+@@ -196,10 +202,12 @@
 
  
  legend(ncol = 2)
@@ -156,14 +175,16 @@
 -xlim(0,30)
 -ylim(1, 1.5e3)
 +xlim(0,60)
-+ylim(1 * (days_per_year * (k / 1830.64)**(-1)), 1.5e3 * (days_per_year * (k / 1830.64)**(-1)))
++# The original axis range times the correction of the rates.
++scale = days_per_year * (k / 1830.64)**(-1) * (2 * np.sqrt(2))**(-1)
++ylim(1 * scale, 1.5e3 * scale)
  tight_layout()
 -savefig('ratevsaeff_alpha1.png')
 +savefig(figure_dir / 'ratevsaeff_alpha1.png')
  
  
  fig, ax = subplots()
-@@ -211,16 +214,16 @@
+@@ -211,16 +219,16 @@
 
  
  # Dishes with diameter < 5 lamda not made
@@ -185,13 +206,15 @@
  scatter(Aeff[0], rate400_a15_aa, label = r'$\nu = 400 \rm{\ MHz}$',  c = 'r' )
  scatter(Aeff[1], rate800_a15_aa, label = r'$\nu = 800 \rm{\ MHz}$',  c = 'g' )
  scatter(Aeff[2], rate1600_a15_aa, label = r'$\nu = 1600 \rm{\ MHz}$', c = 'b' )
-@@ -237,12 +240,12 @@
+@@ -237,12 +245,14 @@
 
  ax.tick_params(which='minor', length=3, width = 1)
  
  legend(ncol = 2)#, bbox_to_anchor=(1,1))
 +xlim(0,60)
-+ylim(0.08 * (days_per_year * (k / 1830.64)**(-1.5)), 2e4 * (days_per_year * (k / 1830.64)**(-1.5)))
++# The original axis range times the correction of the rates.
++scale = days_per_year * (k / 1830.64)**(-1.5) * (2 * np.sqrt(2))**(-1.5)
++ylim(0.08 * scale, 2e4 * scale)
  tight_layout()
 -xlim(0,30)
 -ylim(0.08, 2e4)
@@ -204,7 +227,7 @@
  
  
  fig, ax = subplots()
-@@ -254,16 +257,16 @@
+@@ -254,16 +264,16 @@
 
  
  # Dishes with diameter < 5 lamda not made
@@ -226,13 +249,15 @@
  scatter(Aeff[0], rate400_a2_aa, label = r'$\nu = 400 \rm{\ MHz}$',  c = 'r' )
  scatter(Aeff[1], rate800_a2_aa, label = r'$\nu = 800 \rm{\ MHz}$',  c = 'g' )
  scatter(Aeff[2], rate1600_a2_aa, label = r'$\nu = 1600 \rm{\ MHz}$', c = 'b' )
-@@ -282,8 +285,43 @@
+@@ -282,8 +292,45 @@
 
  ax.tick_params(which='minor', length=3, width = 1)
  
  legend(ncol = 2)#, bbox_to_anchor=(1,1))
 +xlim(0,60)
-+ylim(0.06 * (days_per_year * (k / 1830.64)**(-2)), 5e5 * (days_per_year * (k / 1830.64)**(-2)))
++# The original axis range times the correction of the rates.
++scale = days_per_year * (k / 1830.64)**(-2) * (2 * np.sqrt(2))**(-2)
++ylim(0.06 * scale, 5e5 * scale)
  tight_layout()
 -xlim(0,30)
 -ylim(0.06, 5e5)

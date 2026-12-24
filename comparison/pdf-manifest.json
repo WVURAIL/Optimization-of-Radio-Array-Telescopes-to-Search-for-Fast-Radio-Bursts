@@ -1,6 +1,6 @@
 {
   "paper/frbarray.pdf": {
-    "sha256": "0b641890990c4e66f23f0a5ecc0c6fe261254e6a7d50b4efd6afa1736b6e2fff",
+    "sha256": "4cac7410571bbc3d666036cbd60dd9a3a001793ebab0f130de3bb92b6d0c6017",
     "pages": 5
   },
   "comparison/paper-before.pdf": {
@@ -8,7 +8,7 @@
     "pages": 5
   },
   "comparison/results-comparison.pdf": {
-    "sha256": "5e7b493a0046faa6bb5763425e9ead85c7a45308cb7133756bc4e3be8cbac809",
+    "sha256": "4a5a432b520ea1ca7c0333d0c70728665b7ff6bc54b6f3124e5b3aa552af1b26",
     "pages": 5
   }
 }

@@ -69,9 +69,12 @@ def footer(canvas, doc):
 add('Errata<br/>Original and corrected results', 'TitleCustom')
 add('The original version is tagged <b>original</b> at commit <b>95d7ed5</b>. '
     'This report shows what changed in the corrected version and how it affected the results.')
-add('All numerical comparisons use 95d7ed5. The historical paper PDF uses c74d910 '
-    'because 95d7ed5 contains no manuscript; that paper has an earlier processing-cost '
-    'approximation.', 'Note')
+add('All numerical comparisons use 95d7ed5. It has no manuscript, so the historical paper PDF is '
+    'the arXiv version (2001.06526, c74d910). Its simpler processing cost gives other rates and, '
+    'for alpha = -1.5 and -2, other best element sizes.', 'Note')
+add('Updated 24 December 2026. The corrected version of 9 September 2026 missed the polarization '
+    'factor below, so its rates were too high: 2.83 times for alpha = -1, 4.76 times for '
+    'alpha = -1.5 and 8 times for alpha = -2.', 'Note')
 add('Main conclusion', 'SectionCustom')
 add('The sampled design preferences survive, but the corrected absolute rates differ '
     'substantially. All optimized frequency-doubling ratios remain below 1/4. Dishes still '
@@ -79,11 +82,14 @@ add('The sampled design preferences survive, but the corrected absolute rates di
     'tile at alpha = -1 remains a single dipole.')
 add('Changes in absolute scale', 'SectionCustom')
 add('The notebook used a daily Parkes rate under an annual label and an incorrect '
-    'Boltzmann constant. At a fixed area, frequency and element count, the complete '
-    'normalization correction gives these multipliers:')
-table([['alpha','Days per year','Boltzmann factor','Combined factor']] +
-      [[f"{r['alpha']:g}",f"{r['day_to_year']:.2f}",f"{r['boltzmann']:.5f}",f"{r['combined']:.5f}"]
-       for r in data['scales']], [60,145,145,161])
+    'Boltzmann constant. Equation 3 counted the collecting area twice because both '
+    'polarizations are used (a factor of 2) and left out the noise of the second polarization '
+    '(a factor of 1.41), so the correct limiting fluence is 2.83 times higher. At a fixed area, '
+    'frequency and element count, the complete normalization correction gives these multipliers:')
+table([['alpha','Days per year','Boltzmann factor','Polarization factor','Combined factor']] +
+      [[f"{r['alpha']:g}",f"{r['day_to_year']:.2f}",f"{r['boltzmann']:.5f}",
+        f"{r['polarization']:.5f}",f"{r['combined']:.5f}"]
+       for r in data['scales']], [51,105,115,125,115])
 add('Changes in designs and curve shapes', 'SectionCustom')
 add('The aperture-cost and budget fixes change element counts and curve shapes. '
     'After removing the scale multipliers, optimized '
@@ -94,6 +100,13 @@ add('Figure 2 and Table 1 also change', 'SectionCustom')
 add('Survey uncertainties are passed as error magnitudes, the Parkes 2016 fluence threshold '
     'is consistently 4 Jy ms, and its tabulated uncertainties are corrected by a factor of '
     'ten. The corrected figure also keeps every upper-limit marker visible.', 'BodyCustom')
+add('Smaller corrections in the text', 'SectionCustom')
+add('The introduction gives the angular diameter of the sources as smaller than a few times '
+    '10<super>-19</super> radians, not 10<super>-21</super>: light crosses 900 km in 3 ms, seen '
+    'from redshift 0.03 and beyond. Section 4 said that the surveys at and below 327 MHz have '
+    'much higher fluence limits than the others. It now says this only of the surveys below '
+    '200 MHz, compared with most of the others. Section 7 now says that the dish rates at '
+    'alpha = -1 are for the smallest area considered, 0.1 m<super>2</super>.')
 add('These conclusions concern the tested frequencies, slopes and cost assumptions. '
     'They do not validate the population extrapolation or establish a preferred design '
     'for every continuous value of alpha.', 'Note')
@@ -120,8 +133,9 @@ add('Areas are effective collecting areas in m<super>2</super>; n counts dishes 
     'validated practical dish design.', 'Note')
 add('Fixed-tile changes can be larger than changes in the optimum. Across all 117 aperture '
     'grid points and three slopes, rates divided by the normalization factors change by '
-    '0.84683 to 6.25 times. The 6.25 maximum is at 400 MHz and m = 1444 (A = 258.19 '
-    'm<super>2</super>, outside the displayed plot), where the corrected count is 20 instead of 8.', 'Note')
+    '0.84683 to 6.25 times. The 6.25 maximum is at m = 1444 for 400 and 800 MHz (A = 258.19 and '
+    '64.55 m<super>2</super>, outside the displayed plot), where the corrected count is 20 '
+    'instead of 8.', 'Note')
 
 story.append(PageBreak())
 add('Frequency and feasibility comparisons', 'TitleCustom')
@@ -184,7 +198,8 @@ add('<b>Upper limits:</b> the underlying three limit values are unchanged. Arrow
 
 add('Sources', 'SectionCustom')
 add('<link href="https://academic.oup.com/mnras/article/475/2/1427/4668427" color="#174e85">Bhandari et al. (2018)</link> '
-    '(daily normalization); <link href="https://academic.oup.com/mnras/article/455/2/2207/1115567" color="#174e85">Rane et al.</link> '
+    '(daily normalization); <link href="https://doi.org/10.1093/mnras/stx2126" color="#174e85">Keane et al. (2018), equation 3</link> '
+    '(radiometer equation for summed polarizations); <link href="https://academic.oup.com/mnras/article/455/2/2207/1115567" color="#174e85">Rane et al.</link> '
     '(4 Jy ms and uncertainties); <link href="https://physics.nist.gov/cuu/Constants/Table/allascii.txt" color="#174e85">NIST constants</link>; '
     '<link href="https://science.nrao.edu/opportunities/courses/era/lecture-summaries" color="#174e85">NRAO, equation 84</link> '
     '(aperture efficiency); <link href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.errorbar.html" color="#174e85">Matplotlib errorbar</link>.', 'Note')

@@ -10,19 +10,22 @@
       "alpha": -1.0,
       "day_to_year": 365.25,
       "boltzmann": 1.3259271545483322,
-      "combined": 484.2948931987783
+      "polarization": 0.35355339059327373,
+      "combined": 171.22410153743544
     },
     {
       "alpha": -1.5,
       "day_to_year": 365.25,
       "boltzmann": 1.5267906699612033,
-      "combined": 557.6602922033295
+      "polarization": 0.21022410381342863,
+      "combined": 117.23363516077968
     },
     {
       "alpha": -2.0,
       "day_to_year": 365.25,
       "boltzmann": 1.7580828191686366,
-      "combined": 642.1397497013445
+      "polarization": 0.12499999999999999,
+      "combined": 80.26746871266805
     }
   ],
   "optima": [
@@ -35,9 +38,9 @@
       "before_rate_as_printed": 192.31927034599954,
       "after_area_m2": 0.1,
       "after_n": 1593,
-      "after_rate_per_year": 93080.8093501923,
-      "normalization_factor": 484.2948931987783,
-      "optimum_ratio_after_removing_normalization": 0.9993726474278545
+      "after_rate_per_year": 32909.03574492658,
+      "normalization_factor": 171.22410153743544,
+      "optimum_ratio_after_removing_normalization": 0.9993726474278543
     },
     {
       "kind": "dish",
@@ -48,9 +51,9 @@
       "before_rate_as_printed": 35.66118492450637,
       "after_area_m2": 0.1,
       "after_n": 835,
-      "after_rate_per_year": 17249.871215953357,
-      "normalization_factor": 484.2948931987783,
-      "optimum_ratio_after_removing_normalization": 0.9988038277511962
+      "after_rate_per_year": 6098.750455697626,
+      "normalization_factor": 171.22410153743544,
+      "optimum_ratio_after_removing_normalization": 0.998803827751196
     },
     {
       "kind": "dish",
@@ -61,9 +64,9 @@
       "before_rate_as_printed": 6.620777892243868,
       "after_area_m2": 0.1,
       "after_n": 438,
-      "after_rate_per_year": 3199.1050294557613,
-      "normalization_factor": 484.2948931987783,
-      "optimum_ratio_after_removing_normalization": 0.9977220956719816
+      "after_rate_per_year": 1131.0544300280792,
+      "normalization_factor": 171.22410153743544,
+      "optimum_ratio_after_removing_normalization": 0.9977220956719817
     },
     {
       "kind": "aperture",
@@ -74,9 +77,9 @@
       "before_rate_as_printed": 188.4584067004086,
       "after_area_m2": 0.17880166165675554,
       "after_n": 1519,
-      "after_rate_per_year": 88756.9048354941,
-      "normalization_factor": 484.2948931987783,
-      "optimum_ratio_after_removing_normalization": 0.9724711907810498
+      "after_rate_per_year": 31380.304643153475,
+      "normalization_factor": 171.22410153743544,
+      "optimum_ratio_after_removing_normalization": 0.9724711907810499
     },
     {
       "kind": "aperture",
@@ -87,9 +90,9 @@
       "before_rate_as_printed": 35.277272646610975,
       "after_area_m2": 0.044700415414188885,
       "after_n": 814,
-      "after_rate_per_year": 16816.042119504233,
-      "normalization_factor": 484.2948931987783,
-      "optimum_ratio_after_removing_normalization": 0.9842805320435308
+      "after_rate_per_year": 5945.368707710022,
+      "normalization_factor": 171.22410153743544,
+      "optimum_ratio_after_removing_normalization": 0.9842805320435307
     },
     {
       "kind": "aperture",
@@ -100,9 +103,9 @@
       "before_rate_as_printed": 6.575533396397097,
       "after_area_m2": 0.011175103853547221,
       "after_n": 432,
-      "after_rate_per_year": 3155.2816728878743,
-      "normalization_factor": 484.2948931987783,
-      "optimum_ratio_after_removing_normalization": 0.9908256880733946
+      "after_rate_per_year": 1115.5605337263248,
+      "normalization_factor": 171.22410153743544,
+      "optimum_ratio_after_removing_normalization": 0.9908256880733947
     },
     {
       "kind": "dish",
@@ -113,9 +116,9 @@
       "before_rate_as_printed": 593.3248234599379,
       "after_area_m2": 9.39818048136301,
       "after_n": 1174,
-      "after_rate_per_year": 330609.4368700499,
-      "normalization_factor": 557.6602922033295,
-      "optimum_ratio_after_removing_normalization": 0.999201334054164
+      "after_rate_per_year": 69502.07257826856,
+      "normalization_factor": 117.23363516077968,
+      "optimum_ratio_after_removing_normalization": 0.9992013340541642
     },
     {
       "kind": "dish",
@@ -126,9 +129,9 @@
       "before_rate_as_printed": 122.7471919659857,
       "after_area_m2": 15.786658548596533,
       "after_n": 615,
-      "after_rate_per_year": 68306.4157188939,
-      "normalization_factor": 557.6602922033295,
-      "optimum_ratio_after_removing_normalization": 0.9978843446706964
+      "after_rate_per_year": 14359.655029211966,
+      "normalization_factor": 117.23363516077968,
+      "optimum_ratio_after_removing_normalization": 0.9978843446706966
     },
     {
       "kind": "dish",
@@ -139,9 +142,9 @@
       "before_rate_as_printed": 25.468680567604764,
       "after_area_m2": 26.439394469074973,
       "after_n": 323,
-      "after_rate_per_year": 14146.394224136156,
-      "normalization_factor": 557.6602922033295,
-      "optimum_ratio_after_removing_normalization": 0.996023506806614
+      "after_rate_per_year": 2973.9130479604873,
+      "normalization_factor": 117.23363516077968,
+      "optimum_ratio_after_removing_normalization": 0.9960235068066142
     },
     {
       "kind": "aperture",
@@ -152,9 +155,9 @@
       "before_rate_as_printed": 250.66642101454806,
       "after_area_m2": 1.6092149549108,
       "after_n": 1096,
-      "after_rate_per_year": 123399.69072510378,
-      "normalization_factor": 557.6602922033295,
-      "optimum_ratio_after_removing_normalization": 0.8827712669418477
+      "after_rate_per_year": 25941.589393539205,
+      "normalization_factor": 117.23363516077968,
+      "optimum_ratio_after_removing_normalization": 0.8827712669418478
     },
     {
       "kind": "aperture",
@@ -165,9 +168,9 @@
       "before_rate_as_printed": 25.94421150528395,
       "after_area_m2": 0.7152066466270222,
       "after_n": 587,
-      "after_rate_per_year": 13557.407133173372,
-      "normalization_factor": 557.6602922033295,
-      "optimum_ratio_after_removing_normalization": 0.9370579295495637
+      "after_rate_per_year": 2850.0937646051575,
+      "normalization_factor": 117.23363516077968,
+      "optimum_ratio_after_removing_normalization": 0.9370579295495639
     },
     {
       "kind": "aperture",
@@ -178,9 +181,9 @@
       "before_rate_as_printed": 2.6806254352221095,
       "after_area_m2": 0.4023037387277,
       "after_n": 292,
-      "after_rate_per_year": 1499.9180531301722,
-      "normalization_factor": 557.6602922033295,
-      "optimum_ratio_after_removing_normalization": 1.003371304153975
+      "after_rate_per_year": 315.31892851287313,
+      "normalization_factor": 117.23363516077968,
+      "optimum_ratio_after_removing_normalization": 1.0033713041539751
     },
     {
       "kind": "dish",
@@ -191,9 +194,9 @@
       "before_rate_as_printed": 2698.0332885562416,
       "after_area_m2": 15.133055752433204,
       "after_n": 964,
-      "after_rate_per_year": 1729891.022625719,
-      "normalization_factor": 642.1397497013445,
-      "optimum_ratio_after_removing_normalization": 0.9984857857790449
+      "after_rate_per_year": 216236.3778282149,
+      "normalization_factor": 80.26746871266805,
+      "optimum_ratio_after_removing_normalization": 0.9984857857790452
     },
     {
       "kind": "dish",
@@ -204,9 +207,9 @@
       "before_rate_as_printed": 622.8951290269908,
       "after_area_m2": 25.4222516402827,
       "after_n": 505,
-      "after_rate_per_year": 398753.78533712216,
-      "normalization_factor": 642.1397497013445,
-      "optimum_ratio_after_removing_normalization": 0.9969200477968406
+      "after_rate_per_year": 49844.22316714028,
+      "normalization_factor": 80.26746871266805,
+      "optimum_ratio_after_removing_normalization": 0.9969200477968408
     },
     {
       "kind": "dish",
@@ -217,9 +220,9 @@
       "before_rate_as_printed": 137.60780747735387,
       "after_area_m2": 42.67616691555217,
       "after_n": 265,
-      "after_rate_per_year": 92162.7036618388,
-      "normalization_factor": 642.1397497013445,
-      "optimum_ratio_after_removing_normalization": 1.0429958417216774
+      "after_rate_per_year": 11520.337957729851,
+      "normalization_factor": 80.26746871266805,
+      "optimum_ratio_after_removing_normalization": 1.0429958417216776
     },
     {
       "kind": "aperture",
@@ -230,9 +233,9 @@
       "before_rate_as_printed": 481.1485767858055,
       "after_area_m2": 2.8608265865080886,
       "after_n": 879,
-      "after_rate_per_year": 271898.8234347115,
-      "normalization_factor": 642.1397497013445,
-      "optimum_ratio_after_removing_normalization": 0.8800322107044778
+      "after_rate_per_year": 33987.352929338944,
+      "normalization_factor": 80.26746871266805,
+      "optimum_ratio_after_removing_normalization": 0.8800322107044781
     },
     {
       "kind": "aperture",
@@ -243,9 +246,9 @@
       "before_rate_as_printed": 27.840075900224875,
       "after_area_m2": 1.6092149549108,
       "after_n": 426,
-      "after_rate_per_year": 17961.446435615773,
-      "normalization_factor": 642.1397497013445,
-      "optimum_ratio_after_removing_normalization": 1.004711418685121
+      "after_rate_per_year": 2245.180804451972,
+      "normalization_factor": 80.26746871266805,
+      "optimum_ratio_after_removing_normalization": 1.0047114186851214
     },
     {
       "kind": "aperture",
@@ -256,9 +259,9 @@
       "before_rate_as_printed": 1.599889741238834,
       "after_area_m2": 0.7152066466270222,
       "after_n": 231,
-      "after_rate_per_year": 1173.6363587115202,
-      "normalization_factor": 642.1397497013445,
-      "optimum_ratio_after_removing_normalization": 1.142388827877854
+      "after_rate_per_year": 146.70454483894005,
+      "normalization_factor": 80.26746871266805,
+      "optimum_ratio_after_removing_normalization": 1.1423888278778542
     }
   ],
   "frequency_ratios": [
@@ -284,7 +287,7 @@
       "from_MHz": 400.0,
       "to_MHz": 800.0,
       "before": 0.187188638937668,
-      "after": 0.1894617906141704
+      "after": 0.18946179061417037
     },
     {
       "kind": "aperture",
@@ -292,7 +295,7 @@
       "from_MHz": 800.0,
       "to_MHz": 1600.0,
       "before": 0.18639574159451913,
-      "after": 0.18763521466375213
+      "after": 0.18763521466375216
     },
     {
       "kind": "dish",
@@ -308,7 +311,7 @@
       "from_MHz": 800.0,
       "to_MHz": 1600.0,
       "before": 0.20748890593491012,
-      "after": 0.2071019841291891
+      "after": 0.20710198412918912
     },
     {
       "kind": "aperture",
@@ -316,7 +319,7 @@
       "from_MHz": 400.0,
       "to_MHz": 800.0,
       "before": 0.10350094520150431,
-      "after": 0.10986581127966576
+      "after": 0.10986581127966577
     },
     {
       "kind": "aperture",
@@ -324,7 +327,7 @@
       "from_MHz": 800.0,
       "to_MHz": 1600.0,
       "before": 0.1033226789211211,
-      "after": 0.11063458066845615
+      "after": 0.11063458066845613
     },
     {
       "kind": "dish",
@@ -632,8 +635,8 @@
   ],
   "new_grid_points": 1917,
   "source_hashes": {
-    "code/cost_scaling.ipynb": "4276c258f5490e1c3441f0387454fae331025fa2ca02c02bb80e7252e6a4a9d1",
+    "code/cost_scaling.ipynb": "6b16db15cb344cb15d5e3814425ece93e4b8c4661031ea98a76af5f2821139e1",
     "code/scaley_kmb_mod.ipynb": "1ffed6c899ef5358bad50509e4b82230cc1c199dc61f92751d614226d6a676d1",
-    "paper/frbarray.tex": "f4f0d6887bebb34fef82424a8d12057f1b779687ad50a05942978982f17d5306"
+    "paper/frbarray.tex": "213b460efb9d834b2721ce82cad2b6ac757ea71d2bfa60fee2d695e7f9972e17"
   }
 }
