@@ -1,19 +1,115 @@
-from pathlib import Path
-import hashlib
-import json
+"""Compare the original notebooks with the corrected ones and write results-comparison.pdf.
 
+Run it from a full clone, because the original version is read from the Git history:
+
+    python -m pip install -r requirements.txt
+    python comparison/build_report.py
+"""
+import contextlib
+import io
+import json
+from pathlib import Path
+import subprocess
+
+import matplotlib
+matplotlib.use('Agg')
+import numpy as np
+from PIL import Image as PILImage
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
-from pypdf import PdfReader
-from PIL import Image as PILImage
 
-root = Path(__file__).resolve().parent
-repo = root.parent
-destination = root
-data = json.loads((root/'comparison-data.json').read_text())
+repo = Path(__file__).resolve().parents[1]
+original = '95d7ed56d345e4a4d7bd12fece20bbbf6e56615c'  # tag original
+arxiv_version = 'c74d910faa1dffde60868d0f05260b2a8b1cf5f5'  # tag v1.0
+
+
+def committed(commit, path):
+    """Contents of a file in an earlier commit."""
+    return subprocess.check_output(['git', 'show', f'{commit}:{path}'], cwd=repo)
+
+
+def model(notebook):
+    """Run the code cells of the cost notebook, without the plots."""
+    ns = {'__name__': 'model'}
+    with contextlib.redirect_stdout(io.StringIO()):
+        for cell in json.loads(notebook)['cells']:
+            s = ''.join(cell['source'])
+            if cell['cell_type'] != 'code' or 'fig, ax = subplots()' in s:
+                continue
+            exec('\n'.join(l for l in s.splitlines() if not l.startswith('%')), ns)
+    return ns
+
+
+def survey_data(notebook):
+    """Survey rates and error bars of the alpha = -1.5 figure."""
+    ns = {'np': np}
+    source = next(''.join(c['source']) for c in json.loads(notebook)['cells']
+                  if c['cell_type'] == 'code' and 'yerr_up' in ''.join(c['source']))
+    exec(source.split('fig, ax = subplots(')[0], ns)
+    return ns
+
+
+# Rates and designs
+old = model(committed(original, 'code/cost_scaling.ipynb'))
+new = model((repo / 'code/cost_scaling.ipynb').read_text())
+scales, optima, tile_changes = [], [], []
+for a in new['alpha']:
+    boltzmann = float((1380.649 / 1830.64)**a)
+    # The original equation 3 doubled the area for two polarizations: kT/(2nA)
+    # instead of 2kT/(nA sqrt(2)).
+    polarization = float((2 * np.sqrt(2))**a)
+    factor = 365.25 * boltzmann * polarization
+    scales.append({'alpha': float(a), 'day_to_year': 365.25, 'boltzmann': boltzmann,
+                   'polarization': polarization, 'combined': factor})
+    for kind in ['dish', 'aperture']:
+        for j, freq in enumerate(new['nu']):
+            area = old['Ael'] if kind == 'dish' else old['Aeff'][j]
+            n0 = old['n'][j] if kind == 'dish' else old['n_array'][j]
+            n1 = new['n'][j, :len(area)] if kind == 'dish' else new['n_array'][j]
+            old_rates = old['frbrate'](area, freq, n0, a)
+            new_rates = new['frbrate'](area, freq, n1, a)
+            # The same design in both versions differs only by the scale factors.
+            np.testing.assert_allclose(new['frbrate'](area, freq, n0, a) / old_rates, factor, rtol=2e-14)
+            i = int(np.argmax(old_rates))
+            if kind == 'dish':
+                best_a, best_n, best_r = new['optimal_dish'](2000., freq, a)
+            else:
+                k = int(np.argmax(new_rates))
+                best_a, best_n, best_r = float(area[k]), int(n1[k]), float(new_rates[k])
+                tile_changes.extend(new_rates / old_rates / factor)
+            optima.append({'kind': kind, 'alpha': float(a), 'frequency_MHz': float(freq),
+                'before_area_m2': float(area[i]), 'before_n': int(n0[i]),
+                'before_rate_as_printed': float(old_rates[i]),
+                'after_area_m2': best_a, 'after_n': best_n, 'after_rate_per_year': best_r})
+
+frequency_ratios = []
+for a in new['alpha']:
+    for kind in ['dish', 'aperture']:
+        subset = [r for r in optima if r['kind'] == kind and r['alpha'] == a]
+        for lo, hi in zip(subset[:-1], subset[1:]):
+            frequency_ratios.append({'kind': kind, 'alpha': float(a), 'from_MHz': lo['frequency_MHz'],
+                'to_MHz': hi['frequency_MHz'],
+                'before': hi['before_rate_as_printed'] / lo['before_rate_as_printed'],
+                'after': hi['after_rate_per_year'] / lo['after_rate_per_year']})
+
+old_cutoffs = np.pi * (2.5 * old['c'] / (old['nu'] * 1e6))**2 / 0.5
+
+# Survey rates
+survey_old = survey_data(committed(original, 'code/scaley_kmb_mod.ipynb'))
+survey_new = survey_data((repo / 'code/survey_rates.ipynb').read_text())
+limits = survey_new['uplims']
+np.testing.assert_allclose(np.asarray(survey_old['rates'])[limits], np.asarray(survey_new['rates'])[limits])
+
+
+def survey_interval(survey, i):
+    rate = survey['rates'][i]
+    return [f"{rate:,.0f}", f"{rate - survey['yerr_low'][i]:,.0f} - {rate + survey['yerr_up'][i]:,.0f}"]
+
+
+# Report
 styles = getSampleStyleSheet()
 ink = colors.HexColor('#17324d')
 styles.add(ParagraphStyle(name='TitleCustom', fontName='Helvetica-Bold', fontSize=22,
@@ -45,9 +141,9 @@ def table(rows, widths, size=9):
         ('LINEBELOW',(0,-1),(-1,-1),0.5,colors.HexColor('#bdcbd7'))]))
     story.extend([t, Spacer(1, 10)])
 
-def img(path, width):
-    w, h = PILImage.open(path).size
-    return Image(str(path), width=width, height=width*h/w)
+def img(content, width):
+    w, h = PILImage.open(io.BytesIO(content)).size
+    return Image(io.BytesIO(content), width=width, height=width*h/w)
 
 def image_pairs(rows):
     t = Table(rows, colWidths=[255.5,255.5], hAlign='LEFT')
@@ -89,7 +185,7 @@ add('The notebook used a daily Parkes rate under an annual label and an incorrec
 table([['alpha','Days per year','Boltzmann factor','Polarization factor','Combined factor']] +
       [[f"{r['alpha']:g}",f"{r['day_to_year']:.2f}",f"{r['boltzmann']:.5f}",
         f"{r['polarization']:.5f}",f"{r['combined']:.5f}"]
-       for r in data['scales']], [51,105,115,125,115])
+       for r in scales], [51,105,115,125,115])
 add('Changes in designs and curve shapes', 'SectionCustom')
 add('The aperture-cost and budget fixes change element counts and curve shapes. '
     'After removing the scale multipliers, optimized '
@@ -120,7 +216,7 @@ add('<b>Before:</b> the actual numbers produced by 95d7ed5, which had incorrect 
 for kind in ['dish','aperture']:
     add('Dish arrays' if kind == 'dish' else 'Aperture tiles', 'SectionCustom')
     rows = [['alpha','MHz','Old area','New area','Old n','New n','Old rate','New /yr']]
-    for r in data['optima']:
+    for r in optima:
         if r['kind'] != kind:
             continue
         rows.append([f"{r['alpha']:g}",f"{r['frequency_MHz']:.0f}", f"{r['before_area_m2']:.3f}",
@@ -133,7 +229,7 @@ add('Areas are effective collecting areas in m<super>2</super>; n counts dishes 
     'validated practical dish design.', 'Note')
 add('Fixed-tile changes can be larger than changes in the optimum. Across all 117 aperture '
     'grid points and three slopes, rates divided by the normalization factors change by '
-    '0.84683 to 6.25 times. The 6.25 maximum is at m = 1444 for 400 and 800 MHz (A = 258.19 and '
+    f'{min(tile_changes):.5f} to {max(tile_changes):g} times. The 6.25 maximum is at m = 1444 for 400 and 800 MHz (A = 258.19 and '
     '64.55 m<super>2</super>, outside the displayed plot), where the corrected count is 20 '
     'instead of 8.', 'Note')
 
@@ -141,7 +237,7 @@ story.append(PageBreak())
 add('Frequency and feasibility comparisons', 'TitleCustom')
 add('Ratio of the optimized rate after doubling frequency', 'SectionCustom')
 rows = [['Design','alpha','Frequency change','Before','After']]
-for r in data['frequency_ratios']:
+for r in frequency_ratios:
     rows.append([r['kind'].capitalize(),f"{r['alpha']:g}",
         f"{r['from_MHz']:.0f} to {r['to_MHz']:.0f} MHz",f"{r['before']:.6f}",f"{r['after']:.6f}"])
 table(rows,[90,55,156,105,105],size=9)
@@ -151,7 +247,7 @@ add('The largest absolute change is the dish alpha = -2 ratio for 800 to 1600 MH
 add('Effective area at dish diameter d = 5 wavelengths', 'SectionCustom')
 table([['Frequency','Before (m^2)','After (m^2)']] +
       [[f'{f} MHz',f'{a:.6f}',f'{b:.6f}'] for f,a,b in
-       zip([400,800,1600],data['old_cutoffs_m2'],data['new_cutoffs_m2'])], [171,170,170])
+       zip([400,800,1600],old_cutoffs,new['dish_min_area'])], [171,170,170])
 add('At aperture efficiency 0.5, effective area is 0.5 pi (2.5 lambda)<super>2</super>. '
     'The previous code divided by 0.5. Corrected line-style boundaries are one-quarter '
     'the old areas; this plotting correction does not itself change rates.', 'Note')
@@ -164,7 +260,7 @@ add('Before panels are the images committed at 95d7ed5, using its N log N proces
     'because aperture and budget counts are corrected.', 'Note')
 rows = [[p('ORIGINAL: 95d7ed5','Column'),p('CORRECTED','Column')]]
 for name in ['ratevsaeff_alpha1.png','ratevsaeff_alpha15.png','ratevsaeff_alpha2.png']:
-    rows.append([img(root/'before-figures'/name,250), img(repo/'paper'/name,250)])
+    rows.append([img(committed(original, f'code/{name}'),250), img((repo/'paper'/name).read_bytes(),250)])
 image_pairs(rows)
 
 story.append(PageBreak())
@@ -173,14 +269,13 @@ add('Both panels scale the cited surveys to a common 1 Jy ms threshold using alp
     'The original image comes from c74d910; its survey notebook is identical at '
     '95d7ed5.', 'Note')
 image_pairs([[p('ORIGINAL','Column'),p('CORRECTED','Column')],
-             [img(root/'before-figures/frbrate_alpha15.png',250),img(repo/'paper/frbrate_alpha15.png',250)]])
+             [img(committed(arxiv_version, 'frbrate_alpha15.png'),250),
+              img((repo/'paper/frbrate_alpha15.png').read_bytes(),250)]])
 add('Examples of displayed central rates and intervals', 'SectionCustom')
 rows = [['Survey','Old center','Old interval','New center','New interval']]
 for i in [1,4]:
-    r = data['survey_comparison'][i]
-    rows.append([r['survey'].split(' et')[0],f"{r['before_central']:,.0f}",
-        f"{r['before_lower_endpoint']:,.0f} - {r['before_upper_endpoint']:,.0f}",
-        f"{r['after_central']:,.0f}",f"{r['after_lower_endpoint']:,.0f} - {r['after_upper_endpoint']:,.0f}"])
+    rows.append([survey_new['surveys'][i].split(' et')[0],
+        *survey_interval(survey_old, i), *survey_interval(survey_new, i)])
 table(rows,[70,75,145,75,146],size=8)
 add('These are scaled survey rates per sky per day, not the annual model rates on page 2. '
     'Intervals are those actually drawn from the notebook\'s central value and error magnitudes.', 'Note')
@@ -204,14 +299,8 @@ add('<link href="https://academic.oup.com/mnras/article/475/2/1427/4668427" colo
     '<link href="https://science.nrao.edu/opportunities/courses/era/lecture-summaries" color="#174e85">NRAO, equation 84</link> '
     '(aperture efficiency); <link href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.errorbar.html" color="#174e85">Matplotlib errorbar</link>.', 'Note')
 
-pdf = destination/'results-comparison.pdf'
+pdf = repo / 'comparison/results-comparison.pdf'
 doc = SimpleDocTemplate(str(pdf), pagesize=A4, rightMargin=42, leftMargin=42,
     topMargin=42, bottomMargin=48, title='Errata: original and corrected results')
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
-print('Report pages:',len(PdfReader(str(pdf)).pages))
-manifest = {p.relative_to(repo).as_posix(): {
-    'sha256': hashlib.sha256(p.read_bytes()).hexdigest(),
-    'pages': len(PdfReader(str(p)).pages)} for p in
-    [repo/'paper/frbarray.pdf', root/'paper-before.pdf', root/'results-comparison.pdf']}
-(root/'pdf-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-print(json.dumps(manifest, indent=2))
+print(f'Wrote {pdf} with {doc.page} pages.')
