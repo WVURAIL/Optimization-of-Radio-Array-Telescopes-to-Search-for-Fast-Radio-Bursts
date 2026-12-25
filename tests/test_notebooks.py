@@ -215,3 +215,66 @@ def test_first_survey_plot_uses_the_published_rates():
     # Thornton et al. (2013), page 3; Rane et al. (2015), section 3.3 and Figure 6.
     assert namespace['rates'][1] == pytest.approx(10000 * 3**1.5)
     assert namespace['rates'][4] == pytest.approx(4400 * 4**1.5)
+
+
+def test_rate_interval_inverts_both_poisson_tails(model):
+    from scipy.stats import poisson
+
+    interval = model['rate_interval']
+    low, high = interval(3, days=2, confidence=0.9)
+    assert poisson.sf(2, low * 2) == pytest.approx(0.05)
+    assert poisson.cdf(3, high * 2) == pytest.approx(0.05)
+    np.testing.assert_allclose(interval(3, days=4, confidence=0.9), [low / 2, high / 2])
+    # P(0 events) = exp(-rate * exposure). The upper tail receives 2.5%.
+    np.testing.assert_allclose(interval(0, days=5), [0., -np.log(0.025) / 5])
+
+
+@pytest.mark.parametrize('events,days,level', [
+    (-1, 1, 0.95), (1.5, 1, 0.95), (3, 0, 0.95), (1, np.inf, 0.95), (2, 1, 1.),
+])
+def test_invalid_count_or_exposure(model, events, days, level):
+    with pytest.raises(ValueError):
+        model['rate_interval'](events, days, level)
+
+
+@pytest.mark.parametrize('fraction', [0.1, 0.66, 1.])
+def test_forecast_applies_bandwidth_to_both_cost_and_sensitivity(model, fraction):
+    from scipy.stats import poisson
+
+    result = model['forecast'](frequency=800, fraction=fraction, days=7)
+    dish_area = 0.5 * np.pi * 3**2
+    tile_area = 100 * (299792458 / 800e6)**2 / np.pi
+    for design, area, collector in [('Dishes', dish_area, 0.029 * dish_area**1.25),
+                                    ('Tiles', tile_area, 0.067 * 100)]:
+        count, mean, low, high = result[design]
+        def price(n):
+            return n * (collector + (0.0023 + 0.00023 * np.log2(n)) * fraction * 800)
+
+        assert price(count) <= 2000 < price(count + 1)
+        # At a fixed element count the rate scales with bandwidth to -alpha/2.
+        annual = model['frbrate'](area, 800., float(count), -1.5)
+        assert mean == pytest.approx(annual * (fraction / 0.66)**0.75 * 7 / 365.25)
+        assert poisson.cdf(low - 1, mean) <= 0.025 <= poisson.cdf(low, mean)
+        assert poisson.cdf(high - 1, mean) <= 0.975 <= poisson.cdf(high, mean)
+
+
+def test_forecast_uses_selected_duration_and_geometry(model, capsys):
+    full = model['forecast'](frequency=400, side=10, days=365.25)
+    assert full['Tiles'][0] == 256
+    assert full['Tiles'][1] == pytest.approx(model['rate400_a15_aa'][9])
+    settings = dict(frequency=1600, diameter=12., side=3, days=4, slope=-2)
+    count, mean, _, _ = model['forecast'](**settings)['Tiles']
+    assert count == model['n_array'][2, 2]
+    assert mean == pytest.approx(model['rate1600_a2_aa'][2] * 4 / 365.25)
+    model['compare_arrays'](**settings)
+    output = capsys.readouterr().out
+    assert '4 d' in output and '12 m' in output and '3 x 3' in output
+
+
+@pytest.mark.parametrize('invalid', [
+    {'frequency': 0}, {'fraction': 0.}, {'diameter': 1.}, {'side': 1.5},
+    {'slope': np.nan}, {'days': -1},
+])
+def test_forecast_rejects_inputs_outside_explorer(model, invalid):
+    with pytest.raises(ValueError):
+        model['forecast'](**invalid)
